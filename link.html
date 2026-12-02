@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pembuat Link Tamu · Malik &amp; Dila</title>
+<style>
+:root{--ivory:#FBF6EE;--teal:#2F4A33;--aqua:#9DB08C;--mist:#E7EDDD;--gold:#BE9638;--goldl:#E3BE5C;--ink:#22362A;--soft:#5B6B5C;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--mist),var(--ivory));color:var(--ink);font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+h1{font:700 34px/1.15 Georgia,"Times New Roman",serif;color:var(--teal);margin:0 0 6px}
+p.sub{margin:0 0 20px;color:var(--soft)}
+.card{background:#fff;border:1px solid #BE963866;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 10px 28px #2F4A331a}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--aqua);border-radius:12px;padding:11px 13px}
+textarea{min-height:130px;resize:vertical}
+small{color:var(--soft);display:block;margin-top:6px}
+.btn{border:0;border-radius:999px;padding:11px 20px;font:600 15px system-ui,sans-serif;cursor:pointer;background:var(--teal);color:#fff}
+.btn.g{background:linear-gradient(135deg,var(--goldl),var(--gold));color:#2A2110}
+.btn.o{background:#fff;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.s{padding:8px 14px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border-top:1px solid #BE963833;padding:12px 0}.item:first-child{border-top:0}
+.nm{font-weight:700;color:var(--teal)}
+.lk{font-size:13px;color:var(--soft);word-break:break-all;margin:2px 0 8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pembuat Link Tamu</h1>
+  <p class="sub">Ketik nama tamu (satu nama per baris), link undangan dengan nama mereka langsung jadi.</p>
+  <div class="card">
+    <label for="base">Alamat undangan</label>
+    <input id="base" inputmode="url" autocomplete="off" spellcheck="false">
+    <small>Terisi otomatis dari alamat halaman ini. Ubah bila undangan ada di alamat lain.</small>
+    <label for="names" style="margin-top:16px">Nama tamu</label>
+    <textarea id="names" placeholder="Bapak Ahmad&#10;Ibu Siti &amp; Keluarga&#10;Ustadz Fulan"></textarea>
+    <div class="row"><button class="btn g" id="go" type="button">Buat link</button><button class="btn o" id="all" type="button">Salin semua</button></div>
+  </div>
+  <div class="card" id="out" hidden></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var base=location.href.split("#")[0].split("?")[0];
+  base=base.replace(/link\.html$/,"");
+  if(location.protocol==="file:")base="https://USERNAME.github.io/NAMA-REPO/";
+  $("base").value=base;
+  function toast(t){var e=$("toast");e.textContent=t;e.className="toast on";clearTimeout(toast.t);toast.t=setTimeout(function(){e.className="toast"},2000)}
+  function cp(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(msg||"Disalin")},function(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast(msg||"Disalin")}catch(e){toast("Salin manual dari kotak")}a.remove()})}
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  var rows=[];
+  function link(n){var b=$("base").value.trim();if(b&&!/\/$/.test(b)&&!/\.html?$/.test(b))b+="/";return b+"?to="+encodeURIComponent(n)}
+  $("go").onclick=function(){
+    var ns=$("names").value.split("\n").map(function(x){return x.trim()}).filter(Boolean);
+    rows=ns.map(function(n){return{n:n,l:link(n)}});
+    var o=$("out");if(!rows.length){o.hidden=true;toast("Isi nama tamu dulu");return}
+    o.hidden=false;
+    o.innerHTML=rows.map(function(r,i){return '<div class="item"><div class="nm">'+esc(r.n)+'</div><div class="lk">'+esc(r.l)+'</div><div class="row" style="margin-top:0"><button class="btn s" data-c="'+i+'" type="button">Salin link</button><button class="btn s o" data-w="'+i+'" type="button">Kirim WhatsApp</button></div></div>'}).join("")};
+  $("out").onclick=function(e){var c=e.target.getAttribute("data-c"),w=e.target.getAttribute("data-w");
+    if(c!==null)cp(rows[c].l,"Link "+rows[c].n+" disalin");
+    if(w!==null){var r=rows[w];var t="Assalamu’alaikum warahmatullahi wabarakatuh, "+r.n+".\n\nDengan memohon rahmat dan ridha Allah, kami mengundang Anda ke walimah Malik & Dila pada Sabtu, 26 Desember 2026. Silakan buka undangannya di sini:\n"+r.l+"\n\nMohon doa dan kehadirannya. Jazakumullahu khairan.";
+      window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}};
+  $("all").onclick=function(){if(!rows.length)$("go").click();if(rows.length)cp(rows.map(function(r){return r.n+"\t"+r.l}).join("\n"),"Semua link disalin")};
+})();
+</script>
+</body>
+</html>
